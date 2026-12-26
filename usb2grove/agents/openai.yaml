@@ -1,0 +1,4 @@
+interface:
+  display_name: "USB2Grove"
+  short_description: "安装并检查本机 USB2Grove 环境，通过硬件调试 I²C 和 UART 设备"
+  default_prompt: "用 $usb2grove 检查本机调试环境，缺依赖时引导安装，然后列出 USB2Grove 接口。"
