@@ -169,7 +169,25 @@ class InstallerTests(unittest.TestCase):
                 result = launcher.main(["list", "--json"])
             self.assertEqual(result, 2)
             self.assertIn(str(SCRIPTS / "setup_env.py"), error.getvalue())
-            self.assertIn(str(environment), error.getvalue())
+            # Windows temporary paths may use an 8.3 alias (RUNNER~1), while
+            # the launcher prints the canonical path for the setup command.
+            self.assertIn(str(environment.resolve()), error.getvalue())
+
+    @unittest.skipIf(os.name == "nt", "Creating directory symlinks may require Windows privileges")
+    def test_launcher_missing_environment_resolves_directory_alias(self):
+        launcher = load_launcher()
+        with tempfile.TemporaryDirectory(prefix="usb2grove path alias ") as temporary:
+            root = Path(temporary)
+            target = root / "actual directory"
+            target.mkdir()
+            alias = root / "directory alias"
+            alias.symlink_to(target, target_is_directory=True)
+            environment = alias / "missing env"
+            with mock.patch.dict(os.environ, {"USB2GROVE_VENV": str(environment)}), mock.patch("sys.stderr", new_callable=io.StringIO) as error:
+                result = launcher.main(["list", "--json"])
+            self.assertEqual(result, 2)
+            self.assertIn(str((target / "missing env").resolve()), error.getvalue())
+            self.assertNotIn(str(alias), error.getvalue())
 
     def test_launcher_preserves_arguments_and_exit_status(self):
         launcher = load_launcher()
