@@ -22,7 +22,8 @@ jobs:
           # Keep the minimum-version check on the supported macOS x64 build.
           - os: macos-15-intel
             python: '3.9'
-          - os: macos-latest
+          # Pin the ARM64 image as well, keeping both macOS architectures covered.
+          - os: macos-15
             python: '3.13'
           - os: windows-latest
             python: '3.9'
